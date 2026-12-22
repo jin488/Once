@@ -1,21 +1,30 @@
 import { useState } from "react";
 import { analizarFormacion, describirLineas } from "../formaciones.js";
 import { posicionesDeFormacion } from "../utils.js";
+import { useCanchaVertical, aPantalla } from "../canchaVertical.js";
 
 // Dibujo pequeño de la formación: sirve para detectar a simple vista si los números están en el orden equivocado
 function Vista({ clave }) {
+  const vertical = useCanchaVertical(); // en el móvil de pie, la vista previa también va de pie
+  const [ancho, alto] = vertical ? [68, 105] : [105, 68];
   return (
-    <svg viewBox="0 0 105 68" className="vista-formacion" role="img" aria-label={`Dibujo de la formación ${clave}`}>
-      <line x1="52.5" y1="0" x2="52.5" y2="68" stroke="rgba(255,255,255,.35)" strokeWidth=".4" />
-      {posicionesDeFormacion(clave).map((p, i) => (
-        <circle key={i} cx={(p.x / 100) * 105} cy={(p.y / 100) * 68} r="2.8" fill={i === 0 ? "var(--acento2)" : "var(--acento)"} />
-      ))}
+    <svg viewBox={`0 0 ${ancho} ${alto}`} className="vista-formacion" role="img" aria-label={`Dibujo de la formación ${clave}`}>
+      {vertical ? (
+        <line x1="0" y1="52.5" x2="68" y2="52.5" stroke="rgba(255,255,255,.35)" strokeWidth=".4" />
+      ) : (
+        <line x1="52.5" y1="0" x2="52.5" y2="68" stroke="rgba(255,255,255,.35)" strokeWidth=".4" />
+      )}
+      {posicionesDeFormacion(clave).map((p, i) => {
+        const q = aPantalla(p.x, p.y, vertical);
+        return <circle key={i} cx={(q.left / 100) * ancho} cy={(q.top / 100) * alto} r="2.8" fill={i === 0 ? "var(--acento2)" : "var(--acento)"} />;
+      })}
     </svg>
   );
 }
 
 // Ventana para añadir formaciones propias y quitar las que ya no se usan
 export default function FormacionesModal({ existentes, propias, alAgregar, alQuitar, alCerrar }) {
+  const vertical = useCanchaVertical();
   const [esquema, setEsquema] = useState("");
   const [nombre, setNombre] = useState("");
 
@@ -48,7 +57,7 @@ export default function FormacionesModal({ existentes, propias, alAgregar, alQui
           <>
             <p className="suave">Se guardará como <b>{analisis.clave}</b> · {describirLineas(analisis.lineas)}.</p>
             <Vista clave={analisis.clave} />
-            <p className="suave">Portero a la izquierda y ataque hacia la derecha. Si el dibujo no es el que esperabas, revisa el orden de los números.</p>
+            <p className="suave">{vertical ? "Portero abajo y ataque hacia arriba." : "Portero a la izquierda y ataque hacia la derecha."} Si el dibujo no es el que esperabas, revisa el orden de los números.</p>
           </>
         )}
 

@@ -86,7 +86,7 @@ export default function App() {
             </select>
           )}
           <span className={`estado-guardado ${estadoGuardado}`} role="status" aria-live="polite">
-            {estadoGuardado === "guardado" && "✓ Guardado"}
+            {estadoGuardado === "guardado" && <>✓<span className="estado-palabra"> Guardado</span></>}
             {(estadoGuardado === "pendiente" || estadoGuardado === "guardando") && "Guardando…"}
             {estadoGuardado === "error" && (
               <>

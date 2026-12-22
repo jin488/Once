@@ -106,6 +106,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 50px; }
 /* ---------- Panel lateral y listas ---------- */
 .lateral h3 { border-top: 1px solid var(--borde); padding-top: 14px; }
 .lateral h3:first-child { border-top: 0; padding-top: 0; }
+.lateral .bloque-campo > h3, .lateral .bloque-seleccionado > h3 { border-top: 1px solid var(--borde); padding-top: 14px; }
 .lista-jugadores { list-style: none; margin: 0; padding: 0; }
 .lista-jugadores li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: .9rem; }
 .lista-jugadores li:hover, .lista-jugadores li.elegido { background: var(--tarjeta2); }
@@ -118,11 +119,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 50px; }
 .fila-club { display: grid; grid-template-columns: auto 1.5fr 1fr 1fr 1fr; gap: 12px; align-items: end; }
 .fila-jugador { display: grid; grid-template-columns: 52px 78px 1fr 1fr 64px 90px 1.3fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
 .slot { font-size: .8rem; color: var(--suave); }
-@media (max-width: 900px) {
-  .fila-club { grid-template-columns: 1fr 1fr; }
-  .fila-jugador { grid-template-columns: 52px 1fr 1fr; }
-  .fila-jugador .slot { grid-column: 2 / 4; }
-}
+@media (max-width: 900px) { .fila-club { grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Plantillas anteriores ---------- */
 .partido { border-bottom: 1px solid var(--borde); }
@@ -152,10 +149,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 50px; }
 .fila-jugador.destino { border-color: var(--acento); box-shadow: 0 0 0 2px var(--acento); }
 .sin-seleccion { user-select: none; -webkit-user-select: none; }
 .ayuda { font-size: .85rem; color: var(--suave); margin: 0 0 12px; }
-@media (max-width: 900px) {
-  .fila-jugador { grid-template-columns: 28px 52px 1fr 1fr; }
-  .fila-jugador .slot { grid-column: 3 / 5; }
-}
+/* (la casilla de jugador en pantallas pequeñas está en el bloque «Móvil» del final) */
 
 /* ---------- Pizarra: campo + banquillo con jugadores arrastrables ---------- */
 .jugador.arrastrando { opacity: .35; }
@@ -302,7 +296,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 50px; }
 .pestana-lateral:hover, .pestana-lateral.abierta { border-color: var(--acento); }
 .pestana-texto { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .12em; font-size: .8rem; }
 .pestana-flecha { font-size: 1.2rem; line-height: 1; color: var(--acento); }
-@media (max-width: 900px) { .rejilla-panel { flex-direction: column; } .pestana-lateral { flex-direction: row; position: static; } .pestana-texto { writing-mode: horizontal-tb; } }
+/* (el panel de formación en pantallas pequeñas está en el bloque «Móvil» del final) */
 
 /* ---------- Panel de formación: apertura suave ---------- */
 :root { --duracion-panel: .5s; --curva-panel: cubic-bezier(.4, 0, .2, 1); } /* entrada y salida suaves; cámbialas aquí */
@@ -396,3 +390,186 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 50px; }
 .pantalla-error-caja details { margin-top: 16px; }
 .pantalla-error-caja summary { cursor: pointer; color: var(--suave); }
 .pantalla-error-caja pre { max-height: 260px; overflow: auto; padding: 12px; background: var(--fondo); border-radius: 8px; font-size: .75rem; white-space: pre-wrap; word-break: break-word; }
+
+/* =====================================================================================
+   Móvil y tableta (punto 9)
+   Todo lo de pantallas pequeñas está aquí, al final, para poder cambiarlo sin tocar el resto.
+   ===================================================================================== */
+
+/* ---------- Hasta 900 px (tableta y móvil) ---------- */
+@media (max-width: 900px) {
+  /* El panel de formación pasa debajo de la pizarra */
+  .rejilla-panel { flex-direction: column; align-items: stretch; }
+  .rejilla-panel > section { flex: 0 0 auto; max-width: 100%; }
+
+  /* Casilla de jugador (Nuevo club / Editar plantilla): cuatro filas ordenadas */
+  .fila-jugador {
+    grid-template-columns: 28px 64px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "asa foto slot slot"
+      "asa foto nombre apellido"
+      "dorsal dorsal pos candado"
+      "nota nota nota quitar";
+    row-gap: 8px;
+  }
+  .fila-jugador > .asa { grid-area: asa; justify-self: center; }
+  .fila-jugador > .foto-caja { grid-area: foto; }
+  .fila-jugador > .slot { grid-area: slot; }
+  .fila-jugador > .f-nombre { grid-area: nombre; }
+  .fila-jugador > .f-apellido { grid-area: apellido; }
+  .fila-jugador > .corto { grid-area: dorsal; }
+  .fila-jugador > .f-pos { grid-area: pos; }
+  .fila-jugador > .candado { grid-area: candado; justify-self: start; min-width: 44px; min-height: 40px; }
+  .fila-jugador > .f-nota { grid-area: nota; }
+  .fila-jugador > .f-quitar { grid-area: quitar; }
+}
+
+/* ---------- Historial: con poco ancho, el cruce pasa a su propia línea ---------- */
+@container lista (max-width: 520px) {
+  .partido-cabecera { grid-template-columns: minmax(0, 1fr) 44px; row-gap: 6px; }
+  .partido-cabecera > :first-child { grid-column: 1; grid-row: 1; }
+  .partido-cabecera > b { grid-column: 2; grid-row: 1; }
+  .partido-cabecera > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ---------- Pantalla completa: la barra de botones se parte en líneas si no cabe ---------- */
+.barra-completa { align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Hasta 700 px (móvil) ---------- */
+@media (max-width: 700px) {
+  main { padding: 12px 10px 92px; } /* espacio abajo para el botón flotante */
+  h1 { font-size: 1.35rem; }
+  input, select { font-size: 16px; } /* así iOS no hace zoom al tocar un campo */
+  .boton { min-height: 40px; }
+  .boton.chico { min-height: 38px; padding: 8px 12px; }
+  .modal { padding: 14px; }
+
+  /* Cabecera compacta: marca y herramientas arriba, menú en una sola fila que se desplaza */
+  .cabecera { gap: 4px 12px; padding: 8px 12px 0; }
+  .marca b { font-size: 1.25rem; }
+  .cabecera nav { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; gap: 2px; margin: 0 -12px; padding: 0 12px; scrollbar-width: none; }
+  .cabecera nav::-webkit-scrollbar { display: none; }
+  .cabecera nav a { padding: 11px 12px; white-space: nowrap; }
+  .herramientas { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; }
+  .herramientas select { max-width: 150px; }
+  .respaldo summary { padding: 10px 4px; }
+
+  /* Botones de arriba: «Guardar» primero y a todo lo ancho */
+  .titulo-fila { gap: 10px; margin-bottom: 12px; }
+  .titulo-fila > .acciones { display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; }
+  .titulo-fila > .acciones .primario { grid-column: 1 / -1; order: -1; }
+  .titulo-fila > .boton.primario { width: 100%; }
+
+  /* Datos del partido */
+  .datos-superiores { gap: 10px; }
+  .tarjeta-registro { padding: 10px; }
+  .registro-cuerpo input.crece { min-width: 0; flex: 1 1 140px; }
+  .registro-cuerpo input[type="date"] { flex: 1 1 140px; width: auto; min-width: 0; }
+  .bloque-marcador .resultado { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .bloque-marcador .resultado-nombre { max-width: 110px; }
+  .bloque-marcador .resultado input { width: 56px; }
+  .fila-tipo { grid-template-columns: 1fr; }
+
+  /* Pizarra */
+  .barra-pizarra { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .barra-pizarra .suave { order: 3; width: 100%; text-align: center; }
+  .circulo { width: clamp(34px, 9.4vw, 46px); }
+  .nombre-chip { font-size: .66rem; padding: 1px 4px; }
+  .nota-chip { font-size: .62rem; }
+  .banquillo { padding: 10px; }
+  .banquillo > p, .banquillo .suave { font-size: .8rem; }
+  .banca { gap: 10px; }
+  .barra-club { gap: 10px; }
+  .medias { margin-left: 0; width: 100%; justify-content: space-between; }
+  .barra-club .boton { flex: 1 1 auto; }
+
+  /* Panel de formación y valoración: una hoja que sube desde abajo */
+  .panel-envoltorio {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; width: auto;
+    max-height: 46vh; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: 0 6px; transform: none;
+    transition: transform var(--duracion-panel) var(--curva-panel), visibility 0s;
+  }
+  .rejilla-panel .panel-envoltorio > .lateral {
+    width: 100%; margin: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .55);
+    display: flex; flex-direction: column; opacity: 1; transform: none;
+  }
+  .rejilla-panel.sin-panel .panel-envoltorio {
+    width: auto; height: auto; transform: translateY(105%); visibility: hidden;
+    transition: transform var(--duracion-panel) var(--curva-panel), visibility 0s linear var(--duracion-panel);
+  }
+  .rejilla-panel.sin-panel .panel-envoltorio > .lateral { opacity: 1; transform: none; }
+  body:has(.rejilla-panel.con-panel) main { padding-bottom: 50vh; }
+  /* Dentro de la hoja: primero lo que se valora, luego la formación; la lista del campo sobra (ya está en la pizarra) */
+  .lateral .panel-cabecera { position: sticky; top: 0; z-index: 1; margin: -4px 0 6px; padding: 4px 0; background: var(--tarjeta); }
+  .lateral .panel-cabecera h3 { font-size: 0; }
+  .lateral .panel-cabecera h3::after { content: "Valoración y formación"; font-size: 1rem; }
+  .bloque-seleccionado { order: 1; }
+  .bloque-seleccionado > h3 { border-top: 0; padding-top: 0; margin-top: 4px; }
+  .bloque-formacion { order: 2; margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--borde); }
+  .bloque-campo { display: none; }
+  .cerrar-panel { width: 44px; height: 44px; }
+
+  /* Botón flotante para abrir esa hoja (solo se ve con la hoja cerrada) */
+  .pestana-lateral {
+    position: fixed; top: auto; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 44; /* top: auto anula el «top» de escritorio */
+    flex-direction: row; width: auto; height: 48px; margin: 0; padding: 0 18px; gap: 8px; overflow: visible;
+    border-radius: 24px; background: var(--acento); border-color: var(--acento); color: #0e1316; box-shadow: 0 6px 20px rgba(0, 0, 0, .5);
+  }
+  .pestana-texto { writing-mode: horizontal-tb; text-orientation: mixed; letter-spacing: normal; font-size: .9rem; font-weight: 600; }
+  .pestana-flecha { display: none; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+
+
+/* ---------- Móvil: ajustes de la pizarra (punto 9, segunda ronda) ---------- */
+@media (max-width: 700px) {
+  /* Marcador en una sola línea: «River Plate [ ] – [ ] Rival» */
+  .bloque-marcador .resultado { flex-wrap: nowrap; gap: 6px; }
+  .bloque-marcador .resultado > .suave { display: none; }
+  .bloque-marcador .resultado-nombre { max-width: 84px; font-size: .85rem; }
+  .bloque-marcador .resultado input { width: 52px; }
+
+  /* Jugadores más compactos: la nota pasa a una insignia sobre el círculo (y no se ve si aún no tiene nota) */
+  .jugador { gap: 1px; }
+  .jugador .nota-chip { position: absolute; top: -7px; left: calc(50% + 8px); z-index: 2; padding: 0 5px; font-size: .6rem; background: #0a0f11; border: 1px solid var(--acento); }
+  .jugador .nota-chip.sin-nota { display: none; }
+  .jugador .nota-chip.chip-bloqueado { position: static; border: 0; background: rgba(10, 15, 18, .8); }
+  .campo { scroll-margin-top: 8px; }
+}
+/* En el móvil en vertical la cancha se dibuja de pie (68 × 105): portero abajo, ataque arriba.
+   Esta condición es la misma de src/canchaVertical.js: si se cambia una, hay que cambiar la otra. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .campo { aspect-ratio: 68 / 105; }
+  .circulo { width: clamp(40px, 11.5vw, 50px); }
+  .nombre-chip { font-size: .72rem; }
+  .jugador .nota-chip { left: calc(50% + 10px); }
+  .vista-formacion { max-width: 170px; margin: 8px auto; }
+
+  /* Pantalla completa de pie: la cancha ocupa el alto disponible y el banquillo queda debajo */
+  .home.completa { padding: 8px 10px 10px; overflow-y: auto; }
+  .home.completa .rejilla > .tarjeta { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .home.completa .campo { width: min(100%, calc((100vh - 150px) * 0.647)); width: min(100%, calc((100dvh - 150px) * 0.647)); }
+  .home.completa .banquillo { max-height: none; }
+  .home.completa .banca { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .home.completa .circulo { width: clamp(40px, 11.5vw, 50px); }
+}
+
+/* ---------- Móvil: cabecera más baja e historial con el cruce en dos líneas (punto 9, tercera ronda) ---------- */
+@media (max-width: 700px) {
+  .marca small { display: none; }
+  .estado-guardado.guardado .estado-palabra { display: none; } /* solo la marca ✓; los avisos de «Guardando…» y de error se ven completos */
+}
+@container lista (max-width: 520px) {
+  /*   [escudo] Club            0-2
+       [escudo] Rival                */
+  .cruce { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; column-gap: 10px; }
+  .cruce-lado.local { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+  .cruce-lado.visita { grid-column: 1; grid-row: 2; flex-direction: row-reverse; justify-content: flex-end; } /* con el orden invertido, «flex-end» alinea a la izquierda */
+  .cruce > .marcador, .cruce > .cruce-vs { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* El botón de cerrar el panel: tres rayas en escritorio, ✕ en el móvil */
+.icono-movil { display: none; }
+@media (max-width: 700px) { .icono-escritorio { display: none; } .icono-movil { display: inline-flex; } }

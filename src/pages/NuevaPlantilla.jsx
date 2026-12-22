@@ -38,10 +38,10 @@ function FilaJugador({ etiqueta, j, lista, indice, estado, agarre, alCambiar, al
       <button type="button" className="asa" title="Arrastra para mover esta casilla" {...agarre}>⠿</button>
       <FotoEditable src={j.foto} alCambiar={(foto) => alCambiar({ foto })} />
       <span className="slot">{etiqueta}</span>
-      <input placeholder="Nombre" value={j.nombre} onChange={(e) => alCambiar({ nombre: e.target.value })} />
-      <input placeholder="Apellido" value={j.apellido} onChange={(e) => alCambiar({ apellido: e.target.value })} />
+      <input className="f-nombre" placeholder="Nombre" value={j.nombre} onChange={(e) => alCambiar({ nombre: e.target.value })} />
+      <input className="f-apellido" placeholder="Apellido" value={j.apellido} onChange={(e) => alCambiar({ apellido: e.target.value })} />
       <input className="corto" type="number" min="1" max="99" placeholder="Nº" value={j.dorsal} onChange={(e) => alCambiar({ dorsal: e.target.value })} />
-      <select value={j.posicion} onChange={(e) => alCambiar({ posicion: e.target.value })}>
+      <select className="f-pos" value={j.posicion} onChange={(e) => alCambiar({ posicion: e.target.value })}>
         {POSICIONES.map((p) => <option key={p}>{p}</option>)}
       </select>
       <button
@@ -53,8 +53,8 @@ function FilaJugador({ etiqueta, j, lista, indice, estado, agarre, alCambiar, al
       >
         <Candado tam={16} />
       </button>
-      <input placeholder="Nota extra (opcional)" value={j.notaExtra} onChange={(e) => alCambiar({ notaExtra: e.target.value })} />
-      {alQuitar && <button type="button" className="boton chico" onClick={alQuitar}>Quitar</button>}
+      <input className="f-nota" placeholder="Nota extra (opcional)" value={j.notaExtra} onChange={(e) => alCambiar({ notaExtra: e.target.value })} />
+      {alQuitar && <button type="button" className="boton chico f-quitar" onClick={alQuitar}>Quitar</button>}
       {j.bloqueado && (
         <div className="bloqueo-fila">
           <Candado tam={14} />

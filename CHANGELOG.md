@@ -1,5 +1,72 @@
 # Historial de cambios
 
+## Fase 3 · Punto 10: preparación para publicar
+
+- **Rutas relativas** (`base: "./"` en `vite.config.js`): la web compilada funciona igual en la raíz de un dominio (Cloudflare Pages: `nombre.pages.dev`) que dentro de una carpeta (GitHub Pages).
+- **`.node-version`** (20): Cloudflare Pages usa esa versión de Node para compilar.
+- **`public/_headers`**: cabeceras de seguridad y caché larga para los archivos compilados (`/assets/*`, que llevan el código en el nombre). Otros servidores la ignoran.
+- **Que no la indexen**: `public/robots.txt` y la etiqueta `noindex`, porque es una web personal. Si algún día quieres que aparezca en buscadores, se quitan las dos cosas.
+- **README**: guía paso a paso (GitHub → Cloudflare Pages → llevarte los datos con el respaldo → actualizar).
+- **GitHub Pages como alternativa** (sin cuenta de Cloudflare): el archivo `extras/github-pages/publicar.yml` compila y publica la web en cada subida; se activa moviéndolo a `.github/workflows/` (ver README, «Opción B»). No se ha podido probar desde aquí.
+- **No se pudo hacer desde aquí**: crear el repositorio y publicar el sitio (el entorno donde se desarrolla no tiene internet ni acceso a tu GitHub). Esos pasos los haces tú con la guía del README.
+
+## Fase 3 · Punto 9: versión para móvil
+
+### Qué había
+En un teléfono la web ya cabía, pero no se podía usar bien: la cabecera ocupaba media pantalla, la pizarra se salía 53 px por la derecha, el botón de la pestaña de formación quedaba aplastado y tapado, el panel de valoración aparecía muy abajo (tocabas un jugador y no veías nada), las casillas del formulario de plantilla se descuadraban y los nombres de los rivales en el historial se cortaban.
+
+### Qué hace ahora (pantallas de hasta 700 px; en escritorio no cambia nada)
+- **Cabecera compacta** (unos 100 px): marca, club y respaldo arriba; el menú en una fila que se desplaza con el dedo. El aviso de guardado se reduce a una marca ✓ (los avisos de "Guardando…" y de error siguen completos).
+- **Botones de arriba:** "Guardar pizarra" primero y a todo lo ancho.
+- **Valorar con el dedo:** al tocar un jugador sube la cancha y se abre desde abajo una **hoja** con "Seleccionado" (nota y confirmar) arriba y la formación debajo. Se cierra con la ✕. Con la hoja cerrada, un botón flotante "Formación" abajo a la derecha la vuelve a abrir.
+- **Cancha vertical:** en el móvil en vertical la cancha se dibuja **de pie** y ocupa todo el ancho: arco propio abajo, ataque arriba, y el lateral derecho a la derecha. Los jugadores se arrastran con el dedo sobre ella. Al girar el teléfono a horizontal se acuesta sola. La nota pasa a una **insignia sobre el círculo** (y no se ve mientras no hay nota).
+- **Los datos no cambian:** cada jugador se sigue guardando con su posición en la cancha horizontal; solo se traduce al dibujar y al soltar (`src/canchaVertical.js`). Lo que colocas desde el móvil se ve igual en el ordenador y al revés. La imagen que se exporta sigue siendo horizontal.
+- **Vista previa al añadir una formación:** también va de pie en el móvil.
+- **Marcador en una sola línea** y campos de la tarjeta del rival que caben en pantalla.
+- **Historial:** cuando hay poco espacio, el cruce se pone en dos líneas y los nombres de los equipos se leen completos.
+- **Formulario de plantilla:** cada casilla de jugador se ordena en cuatro filas (asa y foto; nombre y apellido; número, posición y candado; nota).
+- **Pantalla completa:** en vertical, la cancha de pie ocupa el alto disponible con el banquillo debajo; en horizontal, la cancha entera y grande con el banquillo al lado.
+- **Comodidad al tocar:** botones de al menos 38–40 px de alto, y campos de 16 px para que el iPhone no haga zoom al tocarlos.
+- Se arregló también un error de tableta: las reglas antiguas para pantallas medianas descuadraban la casilla de jugador.
+
+### Archivos
+`styles.css` (todo lo de móvil está al final, en un bloque «Móvil y tableta (punto 9)»), `pages/Home.jsx` (el panel se agrupa en tres bloques y sube la cancha al tocar), `pages/NuevaPlantilla.jsx` (nombres de clase de la casilla), `components/Pizarra.jsx`, `components/FormacionesModal.jsx`, `components/IconoMenu.jsx`, `App.jsx`, y el archivo nuevo `canchaVertical.js`.
+
+### Cómo se probó
+Un teléfono simulado de 390 × 844 con pantalla táctil, y también 360, 430, 768 (tableta) y 844 × 390 (horizontal): 14 comprobaciones de uso (posición real de la hoja, jugadores que no quedan tapados, nombres que no se pisan ni se cortan, campos que no se solapan, nada que se salga a lo ancho en 5 pantallas × 4 tamaños) y 11 de la cancha vertical (portero abajo, el 2 a la derecha del 5, arrastres que guardan la posición exacta, jugador al banquillo y de vuelta, soltar en el borde, giro del teléfono y que lo guardado desde el móvil se vea igual en el ordenador), también sobre la versión de producción. **No se probó en un teléfono físico**: conviene que lo pruebes en el tuyo (ver README).
+
+## Fase 3 · Punto 8: comprobación previa a la compilación
+
+### Qué se comprobó
+- **Código**: las 30 piezas de `src/` se revisaron una a una. Todas las importaciones apuntan a archivos que existen **con las mayúsculas exactas** (en Windows y Mac `Pizarra.jsx` y `pizarra.jsx` son lo mismo, pero en el servidor donde se publica no, y es un fallo clásico al publicar). Los 4 paquetes que usa el código (`react`, `react-dom`, `react-router-dom`, `idb-keyval`) están declarados en `package.json`, y no sobra ninguno. No hay archivos sueltos que nadie use, ni JSX dentro de archivos `.js`, ni usos de `process.env`.
+- **Entrada y íconos**: `index.html` solo enlaza archivos que existen.
+- **Versión de producción** (comprimida, con React en modo producción): unos 84 KB de JavaScript y 5 KB de estilos ya comprimidos (con un sustituto del enrutador; con la librería real será algo más). Se probó en el navegador con un recorrido de uso (valorar, guardar un partido, historial, recargar, respaldo) y con las pruebas del punto 7 (título, ícono y pantalla de error): todo pasa y la consola queda limpia.
+- Se añadió `.gitignore` (excluye `node_modules` y `dist`) para poder subir el proyecto a GitHub sin cargar lo que no hace falta.
+
+### Qué NO se pudo comprobar
+**`npm install` y `npm run build` reales**: el entorno donde se desarrolla esta web no tiene conexión a internet, así que no se pudieron instalar Vite ni las librerías reales. La compilación real hay que ejecutarla en tu equipo (ver README, sección "Compilar para publicar").
+
+## Fase 3 · Punto 7: título e ícono de la pestaña, y pantalla de error
+
+### Título de la pestaña
+- Dice la sección y el club activo, por ejemplo **"Plantilla · River Plate | ONCE"**. Cambia con cada pantalla (Plantilla, Clubes, Nuevo club, Plantillas anteriores, Comparar plantillas, Editar plantilla, Editar partido) y al cambiar de club.
+- Si falla el guardado lleva un **⚠** delante, así lo ves aunque estés en otra pestaña. Se quita al recuperarse.
+- La página de entrada (`index.html`) también tiene su título, una descripción y el color del tema.
+
+### Ícono de la pestaña
+- Un campo de fútbol visto desde arriba, en `public/`: `favicon.svg`, y versiones PNG de respaldo para navegadores que no admiten SVG (`favicon-32.png` y `apple-touch-icon.png`, 180 px).
+- Con la web abierta, el ícono **toma el color principal del club activo** (igual que el resto de la web).
+
+### Pantalla de error
+- Si una pantalla falla, en vez de quedar en blanco aparece **"Algo salió mal"** con tres salidas: **Descargar respaldo de mis datos**, **Volver al inicio** y **Recargar la página**. También hay unos *Detalles técnicos* que se pueden ver y copiar.
+- **El respaldo incluye lo último que escribiste**, aunque aún no se hubiera guardado (0,5 s de espera del guardado).
+- Si es el propio **guardado el que no se puede leer al abrir**, lo explica ("No se pudieron leer tus datos"), ofrece el respaldo de lo guardado **tal cual** y **no modifica ni borra nada**.
+- Al fallar una pantalla se guarda de inmediato lo pendiente, para no perder nada.
+- Archivos: `components/ErrorBoundary.jsx` y `components/PantallaError.jsx` (nuevos), `main.jsx`, `App.jsx`, `store.jsx`, `storage.js`, `utils.js`, `index.html`, `public/`, `styles.css`.
+
+### Para tener en cuenta al publicar
+`index.html` enlaza los íconos con rutas que empiezan por `/`. Si la web se aloja en una subcarpeta (por ejemplo, una página de GitHub), habrá que ajustar `base` en `vite.config.js`. Se revisará en los puntos de compilación y publicación.
+
 ## Fase 3 · Punto 6: guardado con una pequeña espera
 
 ### Qué pasaba

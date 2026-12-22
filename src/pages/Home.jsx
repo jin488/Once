@@ -254,6 +254,22 @@ export default function Home() {
     setMensaje(`Formación ${clave} añadida y aplicada a esta pizarra.`);
   }
 
+  // Tocar un jugador abre el panel para valorarlo. En el móvil, además, se desplaza la página para que
+  // la hoja (que sube desde abajo) no tape al jugador tocado.
+  function alTocarJugador() {
+    setPanelAbierto(true);
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    setTimeout(() => {
+      const ficha = document.querySelector(".jugador.elegido:not(.fantasma)");
+      const hoja = document.querySelector(".panel-envoltorio");
+      if (!ficha || !hoja) return;
+      const r = ficha.getBoundingClientRect();
+      const arribaDeLaHoja = window.innerHeight - hoja.offsetHeight; // dónde empieza la hoja en la pantalla
+      if (r.bottom + 12 > arribaDeLaHoja) window.scrollBy({ top: r.bottom + 12 - arribaDeLaHoja, behavior: "smooth" });
+      else if (r.top < 8) window.scrollBy({ top: r.top - 8, behavior: "smooth" });
+    }, 120);
+  }
+
   function salirDeLaEdicion() {
     if (!confirm("¿Salir sin guardar los cambios de este partido?")) return;
     cancelarEdicion();
@@ -392,7 +408,7 @@ export default function Home() {
             obtener={obtener}
             seleccion={seleccion}
             alSeleccionar={setSeleccion}
-            alTocar={() => setPanelAbierto(true)} // tocar un jugador abre el panel para valorarlo
+            alTocar={alTocarJugador} // tocar un jugador abre el panel para valorarlo
             alCambiar={actualizarBorrador}
             alAviso={setMensaje}
           />
@@ -406,49 +422,56 @@ export default function Home() {
           <div className="panel-cabecera">
             <h3>Formación</h3>
             <button type="button" className="cerrar-panel" onClick={() => setPanelAbierto(false)} aria-label="Ocultar el panel de formación" title="Ocultar el panel de formación">
-              <IconoMenu />
+              <span className="icono-escritorio"><IconoMenu /></span>
+              <span className="icono-movil"><IconoMenu cerrar /></span>
             </button>
           </div>
-          <select value={borrador.formacion} onChange={(e) => cambiarFormacion(e.target.value)}>
-            {opcionesFormacion.map((f) => <option key={f}>{f}</option>)}
-          </select>
-          <p className="suave">{describirLineas(lineasDe(borrador.formacion))}</p>
-          <div className="acciones">
-            <button className="boton chico" onClick={() => setVentana("formacion")}>+ Añadir formación</button>
-            {formacionesPropias.includes(borrador.formacion) && !enEdicion && (
-              <button className="boton chico" onClick={() => quitarFormacionPropia(borrador.formacion)}>Quitar esta formación</button>
-            )}
+          <div className="bloque-formacion">
+            <select value={borrador.formacion} onChange={(e) => cambiarFormacion(e.target.value)}>
+              {opcionesFormacion.map((f) => <option key={f}>{f}</option>)}
+            </select>
+            <p className="suave">{describirLineas(lineasDe(borrador.formacion))}</p>
+            <div className="acciones">
+              <button className="boton chico" onClick={() => setVentana("formacion")}>+ Añadir formación</button>
+              {formacionesPropias.includes(borrador.formacion) && !enEdicion && (
+                <button className="boton chico" onClick={() => quitarFormacionPropia(borrador.formacion)}>Quitar esta formación</button>
+              )}
+            </div>
           </div>
 
-          <h3 className="oculto-completa">En el campo ({borrador.titulares.length} / {MAX_CAMPO})</h3>
-          <ul className="lista-jugadores oculto-completa">
-            {borrador.titulares.map((t) => {
-              const j = obtener(t.id);
-              if (!j) return null;
-              return (
-                <li key={t.id} className={seleccion === t.id ? "elegido" : ""} onClick={() => setSeleccion(t.id)}>
-                  <b>{j.dorsal}</b>
-                  <span>{j.nombre} {j.apellido}</span>
-                  <small>{j.bloqueado && <Candado tam={12} />} {j.posicion}</small>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="bloque-campo oculto-completa">
+            <h3 className="oculto-completa">En el campo ({borrador.titulares.length} / {MAX_CAMPO})</h3>
+            <ul className="lista-jugadores oculto-completa">
+              {borrador.titulares.map((t) => {
+                const j = obtener(t.id);
+                if (!j) return null;
+                return (
+                  <li key={t.id} className={seleccion === t.id ? "elegido" : ""} onClick={() => setSeleccion(t.id)}>
+                    <b>{j.dorsal}</b>
+                    <span>{j.nombre} {j.apellido}</span>
+                    <small>{j.bloqueado && <Candado tam={12} />} {j.posicion}</small>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
-          <h3>Seleccionado</h3>
-          {elegido ? (
-            <PanelJugador
-              key={elegido.id}
-              jugador={elegido}
-              nota={borrador.notas[elegido.id]}
-              alConfirmar={(n) => confirmarNota(elegido.id, n)}
-              alCambiarFoto={(foto) => (elegido.esDT ? editarDT(elegido.id, { foto }) : editarJugador(elegido.id, { foto }))}
-              alBloquear={(bloqueado, motivo) => alBloquear(elegido, bloqueado, motivo)}
-              sinBloqueo={enEdicion}
-            />
-          ) : (
-            <p className="suave">Toca un jugador del campo o del banquillo, o al director técnico, para valorarlo.</p>
-          )}
+          <div className="bloque-seleccionado">
+            <h3>Seleccionado</h3>
+            {elegido ? (
+              <PanelJugador
+                key={elegido.id}
+                jugador={elegido}
+                nota={borrador.notas[elegido.id]}
+                alConfirmar={(n) => confirmarNota(elegido.id, n)}
+                alCambiarFoto={(foto) => (elegido.esDT ? editarDT(elegido.id, { foto }) : editarJugador(elegido.id, { foto }))}
+                alBloquear={(bloqueado, motivo) => alBloquear(elegido, bloqueado, motivo)}
+                sinBloqueo={enEdicion}
+              />
+            ) : (
+              <p className="suave">Toca un jugador del campo o del banquillo, o al director técnico, para valorarlo.</p>
+            )}
+          </div>
         </aside>
         </div>
 

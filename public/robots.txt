@@ -1,0 +1,3 @@
+# Web personal: que los buscadores no la indexen
+User-agent: *
+Disallow: /
