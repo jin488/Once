@@ -1,7 +1,7 @@
 import { resultadoDe } from "../stats.js";
 
 // Escudo en pequeño; si el equipo no tiene imagen, su inicial
-function Escudo({ src, nombre }) {
+export function Escudo({ src, nombre }) {
   if (src) return <img className="mini-escudo" src={src} alt="" />;
   return <span className="mini-inicial" aria-hidden="true">{(nombre?.[0] || "?").toUpperCase()}</span>;
 }

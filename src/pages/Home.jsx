@@ -15,6 +15,8 @@ import FormacionesModal from "../components/FormacionesModal.jsx";
 import Candado from "../components/Candado.jsx";
 import PestanaLateral from "../components/PestanaLateral.jsx";
 import IconoMenu from "../components/IconoMenu.jsx";
+import ListaRivales from "../components/ListaRivales.jsx";
+import { usosDeRival } from "../datos.js";
 
 // Panel de la derecha: datos del jugador (o DT) elegido, su nota y el bloqueo
 function PanelJugador({ jugador, nota, alConfirmar, alCambiarFoto, alBloquear, sinBloqueo }) {
@@ -94,12 +96,13 @@ function leerPanel() {
 
 export default function Home() {
   const {
-    club, borrador, partidosClub, todasFormaciones, formacionesPropias, rivales,
+    datos, club, borrador, partidosClub, todasFormaciones, formacionesPropias, rivales,
     actualizarBorrador, guardarPartido, editarJugador, editarDT, agregarJugador, agregarDT, agregarFormacion, quitarFormacion, bloquearJugador, edicion, guardarEdicion, cancelarEdicion, mostrarAviso,
   } = useDatos();
   const navigate = useNavigate();
   const [seleccion, setSeleccion] = useState(null);
   const [mensaje, setMensaje] = useState("");
+  const [listaRivales, setListaRivales] = useState(false); // lista desplegable de rivales ya cargados
   const [ventana, setVentana] = useState(null); // "jugador" | "dt" | "formacion" | null
   const [completa, setCompleta] = useState(false); // modo pantalla completa
   const [panelAbierto, setPanelAbierto] = useState(leerPanel); // panel de formación (pestaña lateral)
@@ -188,9 +191,17 @@ export default function Home() {
   function cambiarRival(nombre) {
     const clave = claveRival(nombre);
     const conocido = clave ? rivales.find((r) => claveRival(r.nombre) === clave) : null;
-    if (conocido) actualizarBorrador({ rival: nombre, rivalId: conocido.id, rivalEscudo: conocido.escudo ?? borrador.rivalEscudo ?? null });
+    // Si el rival no tiene imagen: se conserva la que se cargó a mano, pero no la de OTRO rival de la biblioteca
+    const imagenDeOtro = borrador.rivalId && borrador.rivalId !== conocido?.id;
+    if (conocido) actualizarBorrador({ rival: nombre, rivalId: conocido.id, rivalEscudo: conocido.escudo ?? (imagenDeOtro ? null : borrador.rivalEscudo) ?? null });
     else if (borrador.rivalId) actualizarBorrador({ rival: nombre, rivalId: "", rivalEscudo: null });
     else actualizarBorrador({ rival: nombre });
+  }
+
+  // Elegir un rival de la lista desplegable: queda enlazado con la biblioteca (nombre e imagen) y la lista se pliega
+  function elegirRival(r) {
+    cambiarRival(r.nombre);
+    setListaRivales(false);
   }
 
   function cambiarDT(nuevoId) {
@@ -372,10 +383,22 @@ export default function Home() {
               </div>
               <div className="registro-cuerpo">
                 <FotoEditable src={borrador.rivalEscudo} etiqueta="Escudo" max={200} tipo="image/png" className="contenida" alCambiar={(foto) => actualizarBorrador({ rivalEscudo: foto })} />
-                <input className="crece" list="rivales" value={borrador.rival} onChange={(e) => cambiarRival(e.target.value)} placeholder="Nombre del rival" />
+                <div className="crece entrada-con-flecha" onKeyDown={(e) => e.key === "Escape" && setListaRivales(false)}>
+                  <input list="rivales" value={borrador.rival} onChange={(e) => cambiarRival(e.target.value)} placeholder="Nombre del rival" aria-label="Nombre del rival" />
+                  <button
+                    type="button"
+                    className={`flecha-lista ${listaRivales ? "abierta" : ""}`}
+                    aria-expanded={listaRivales}
+                    aria-controls="lista-rivales"
+                    aria-label={listaRivales ? "Ocultar los rivales ya cargados" : "Elegir entre los rivales ya cargados"}
+                    title="Elegir un rival ya cargado"
+                    onClick={() => setListaRivales(!listaRivales)}
+                  />
+                </div>
                 <datalist id="rivales">{rivales.map((r) => <option key={r.id} value={r.nombre} />)}</datalist>
                 <input type="date" value={borrador.fecha} onChange={(e) => actualizarBorrador({ fecha: e.target.value })} aria-label="Fecha del partido" />
               </div>
+              <ListaRivales id="lista-rivales" abierta={listaRivales} rivales={rivales} usosDe={(id) => usosDeRival(datos, id)} rivalActual={borrador.rival} alElegir={elegirRival} />
               <div className="registro-cuerpo rival-extra">
                 <label className="crece">Competición (opcional)
                   <input list="competiciones" value={borrador.competicion ?? ""} onChange={(e) => actualizarBorrador({ competicion: e.target.value })} placeholder="Liga, Copa, Amistoso…" />

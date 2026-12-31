@@ -573,3 +573,33 @@ main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 50px; }
 /* El botón de cerrar el panel: tres rayas en escritorio, ✕ en el móvil */
 .icono-movil { display: none; }
 @media (max-width: 700px) { .icono-escritorio { display: none; } .icono-movil { display: inline-flex; } }
+
+/* ---------- Elegir un rival ya cargado (punto 12) ---------- */
+.entrada-con-flecha { position: relative; min-width: 0; }
+.entrada-con-flecha input { width: 100%; padding-right: 44px; }
+.entrada-con-flecha input::-webkit-calendar-picker-indicator { display: none !important; } /* la flecha propia sustituye a la del navegador */
+.flecha-lista { position: absolute; top: 0; right: 0; bottom: 0; width: 42px; display: grid; place-items: center; border: 0; border-radius: 0 8px 8px 0; background: none; color: var(--suave); cursor: pointer; }
+.flecha-lista:hover, .flecha-lista:focus-visible { color: var(--acento); }
+.flecha-lista::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .25s ease; }
+.flecha-lista.abierta::before { transform: translateY(2px) rotate(-135deg); }
+
+/* La lista se despliega suavemente dentro de la tarjeta (cerrada no ocupa sitio ni se puede enfocar) */
+.lista-rivales { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s linear .3s; }
+.lista-rivales.abierta { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+.lista-rivales-interior { min-height: 0; overflow: hidden; }
+.lista-rivales ul { list-style: none; margin: 10px 0 0; padding: 4px; max-height: 240px; overflow-y: auto; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; }
+.lista-rivales p { margin: 10px 0 0; font-size: .85rem; }
+.lista-rivales + .registro-cuerpo { margin-top: 10px; }
+.rival-opcion { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.rival-opcion:hover, .rival-opcion:focus-visible { background: var(--tarjeta2); }
+.rival-opcion.actual { outline: 1px solid var(--acento); }
+.rival-opcion .mini-escudo, .rival-opcion .mini-inicial { width: 32px; height: 32px; }
+.rival-nombre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rival-opcion .usos { font-size: .8rem; white-space: nowrap; }
+@media (max-width: 700px) {
+  .registro-cuerpo .entrada-con-flecha { flex: 1 1 140px; }
+  .rival-opcion { min-height: 46px; }
+  .rival-nombre { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } /* en el móvil, los nombres largos ocupan hasta dos líneas */
+  .lista-rivales ul { max-height: 36vh; max-height: 36dvh; }
+}
+@media (prefers-reduced-motion: reduce) { .lista-rivales, .flecha-lista::before { transition: none; } }
