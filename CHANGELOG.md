@@ -2,13 +2,13 @@
 
 ## Fase 3 · Punto 12: elegir un rival ya cargado desde la pizarra
 
-- **Flecha desplegable** dentro del campo «Nombre del rival» (tarjeta «Equipo rival»): al tocarla se despliega, dentro de la misma tarjeta, la lista de todos los rivales ya cargados, ordenados alfabéticamente, con su escudo (o su inicial si no tiene imagen) y cuántos partidos hay con cada uno. Al elegir uno se rellenan el nombre y la imagen, queda enlazado con la biblioteca de rivales (no se crea uno repetido al guardar) y la lista se pliega.
+- **Flecha desplegable** dentro del campo «Nombre del rival» (tarjeta «Equipo rival»): al tocarla se abre un **globo flotante** (sobre la pantalla, sin empujar ni estirar nada) con efecto de **cristal esmerilado** translúcido, también en su barra de desplazamiento, con la lista de todos los rivales ya cargados, ordenados alfabéticamente, con su escudo (o su inicial si no tiene imagen) y cuántos partidos hay con cada uno. Al elegir uno se rellenan el nombre y la imagen, queda enlazado con la biblioteca de rivales (no se crea uno repetido al guardar) y la lista se pliega.
 - **Solo para elegir:** la lista no tiene campos ni botones de editar. Cambiar el nombre o la imagen de un rival, unir duplicados o quitar los que no se usan sigue haciéndose en **«Gestionar rivales»**, en Plantillas anteriores, exactamente como antes.
 - Funciona también al **editar un partido guardado**. En el móvil, las filas son más altas (46 px), la lista se desplaza si hay muchos rivales y los nombres largos ocupan dos líneas.
-- Se puede cerrar con la propia flecha, con **Esc** o al elegir. El autocompletado al escribir el nombre sigue funcionando; la flecha del navegador se oculta para que no haya dos.
+- Se puede cerrar con la propia flecha, con **Esc**, al elegir o **tocando fuera** del globo. El autocompletado al escribir el nombre sigue funcionando; la flecha del navegador se oculta para que no haya dos.
 - **Corrección de paso:** al pasar de un rival de la biblioteca a otro **sin imagen**, el segundo heredaba el escudo del primero. Ahora no. (Una imagen cargada a mano para un nombre nuevo se sigue conservando, como antes.)
 - Archivos: `components/ListaRivales.jsx` (nuevo), `pages/Home.jsx`, `components/Cruce.jsx` (comparte el escudo pequeño) y `styles.css`.
-- **Pruebas:** 13 comprobaciones del desplegable (en escritorio y móvil, también sobre la versión de producción), y se repitieron las del móvil (14), la cancha vertical (11), título, ícono y pantalla de error (11) y el recorrido de uso: todo pasa.
+- **Pruebas:** 16 comprobaciones del globo (en escritorio y móvil, también sobre la versión de producción), entre ellas que al abrirlo no se mueve ni se estira nada, que queda por encima de todo, que es de cristal y que se cierra al tocar fuera, y se repitieron las del móvil (14), la cancha vertical (11), título, ícono y pantalla de error (11) y el recorrido de uso: todo pasa.
 
 ## Fase 3 · Punto 10: preparación para publicar
 

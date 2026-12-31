@@ -141,6 +141,16 @@ export default function Home() {
     if (document.fullscreenElement) Promise.resolve(document.exitFullscreen?.()).catch(() => {});
   }, []);
 
+  // El globo de rivales se cierra al tocar o pulsar en cualquier sitio de fuera
+  useEffect(() => {
+    if (!listaRivales) return;
+    const alTocarFuera = (e) => {
+      if (!e.target.closest(".lista-rivales, .entrada-con-flecha")) setListaRivales(false);
+    };
+    document.addEventListener("pointerdown", alTocarFuera);
+    return () => document.removeEventListener("pointerdown", alTocarFuera);
+  }, [listaRivales]);
+
   if (!club) return <SinClub />;
 
   const enEdicion = !!edicion; // se está corrigiendo un partido ya guardado
@@ -395,10 +405,10 @@ export default function Home() {
                     onClick={() => setListaRivales(!listaRivales)}
                   />
                 </div>
+                <ListaRivales id="lista-rivales" abierta={listaRivales} rivales={rivales} usosDe={(id) => usosDeRival(datos, id)} rivalActual={borrador.rival} alElegir={elegirRival} alCerrar={() => setListaRivales(false)} />
                 <datalist id="rivales">{rivales.map((r) => <option key={r.id} value={r.nombre} />)}</datalist>
                 <input type="date" value={borrador.fecha} onChange={(e) => actualizarBorrador({ fecha: e.target.value })} aria-label="Fecha del partido" />
               </div>
-              <ListaRivales id="lista-rivales" abierta={listaRivales} rivales={rivales} usosDe={(id) => usosDeRival(datos, id)} rivalActual={borrador.rival} alElegir={elegirRival} />
               <div className="registro-cuerpo rival-extra">
                 <label className="crece">Competición (opcional)
                   <input list="competiciones" value={borrador.competicion ?? ""} onChange={(e) => actualizarBorrador({ competicion: e.target.value })} placeholder="Liga, Copa, Amistoso…" />

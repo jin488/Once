@@ -1,14 +1,14 @@
 import { claveRival } from "../utils.js";
 import { Escudo } from "./Cruce.jsx";
 
-// Lista desplegable de los rivales ya cargados, solo para ELEGIR uno.
+// Globo flotante (con efecto de cristal) con los rivales ya cargados, solo para ELEGIR uno.
 // Cambiar el nombre o la imagen de un rival se sigue haciendo en «Gestionar rivales» (Plantillas anteriores).
-export default function ListaRivales({ id, abierta, rivales, usosDe, rivalActual, alElegir }) {
+export default function ListaRivales({ id, abierta, rivales, usosDe, rivalActual, alElegir, alCerrar }) {
   const ordenados = [...rivales].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   const actual = claveRival(rivalActual ?? "");
 
   return (
-    <div id={id} className={`lista-rivales ${abierta ? "abierta" : ""}`} aria-hidden={!abierta}>
+    <div id={id} className={`lista-rivales ${abierta ? "abierta" : ""}`} aria-hidden={!abierta} onKeyDown={(e) => e.key === "Escape" && alCerrar()}>
       <div className="lista-rivales-interior">
         {ordenados.length === 0 ? (
           <p className="suave">Todavía no hay rivales: se crean solos al guardar partidos.</p>
